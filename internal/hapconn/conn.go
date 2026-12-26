@@ -3,7 +3,6 @@ package hapconn
 
 import (
 	"encoding/binary"
-	"fmt"
 	"io"
 	"net"
 	"sync"
@@ -38,10 +37,9 @@ func (c *Conn) Read(p []byte) (int, error) {
 		if _, err := io.ReadFull(c.Conn, header[:]); err != nil {
 			return 0, err
 		}
+		// HAP limits sent records to 1024 bytes, but tvOS exceeds that on the
+		// MRP data channel. The two-byte length still bounds a record at 64 KiB.
 		size := int(binary.LittleEndian.Uint16(header[:]))
-		if size > 1024 {
-			return 0, fmt.Errorf("hap: oversized record: %d", size)
-		}
 		frame := make([]byte, 2+size+16)
 		copy(frame, header[:])
 		if _, err := io.ReadFull(c.Conn, frame[2:]); err != nil {
