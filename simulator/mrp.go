@@ -421,6 +421,9 @@ func (p *mrpPeer) data(conn net.Conn) {
 					if stage < 2 {
 						return
 					}
+					if !msg.GetClientUpdatesConfig().GetArtworkUpdates() {
+						continue // tvOS 27.2.1 sends no playback state then
+					}
 					p.r.mu.Lock()
 					p.r.mrpPeers[p] = struct{}{}
 					p.r.mu.Unlock()

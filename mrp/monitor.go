@@ -113,8 +113,10 @@ func Monitor(ctx context.Context, conn net.Conn, name, identifier string, handle
 	if err := channel.Send(connected); err != nil {
 		return err
 	}
+	// tvOS only sends playback state to clients that subscribe to artwork
+	// updates; nowPlayingUpdates alone yields neither state nor a reply.
 	updates := pb.NewMessage(pb.ClientUpdates)
-	updates.ClientUpdatesConfig = &pb.ClientUpdatesConfigMessage{ArtworkUpdates: proto.Bool(false), NowPlayingUpdates: proto.Bool(true), VolumeUpdates: proto.Bool(false), KeyboardUpdates: proto.Bool(false), OutputDeviceUpdates: proto.Bool(false)}
+	updates.ClientUpdatesConfig = &pb.ClientUpdatesConfigMessage{ArtworkUpdates: proto.Bool(true), NowPlayingUpdates: proto.Bool(true), VolumeUpdates: proto.Bool(false), KeyboardUpdates: proto.Bool(false), OutputDeviceUpdates: proto.Bool(false)}
 	if err := request(updates); err != nil {
 		return err
 	}
